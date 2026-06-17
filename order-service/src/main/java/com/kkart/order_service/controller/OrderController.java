@@ -1,32 +1,31 @@
 package com.kkart.order_service.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import com.kkart.order_service.dto.CreateOrderRequest;
+import com.kkart.order_service.dto.OrderResponse;
 import com.kkart.order_service.service.OrderService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 @RestController
-@RequestMapping("api/orders")
+@RequestMapping("/api/orders")
 @RequiredArgsConstructor
 public class OrderController {
 
-	 @Autowired
-	 private  OrderService orderService;
+    private final OrderService orderService;
 
-	    @PostMapping("/{id}")
-	    public ResponseEntity<String> order(
-	            @PathVariable Long id) {
-	    	
-	    	System.err.print("Product Id in Ordre controller"+id);
+    @PostMapping
+    public ResponseEntity<OrderResponse> createOrder(
+            @RequestBody CreateOrderRequest request) {
 
-	        return ResponseEntity.ok(
-	                orderService.placeOrder(id)
-	        );
-	    }
+        OrderResponse response =
+                orderService.createOrder(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
 }

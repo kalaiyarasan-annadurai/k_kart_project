@@ -1,9 +1,11 @@
 package com.kkart.order_service.dto;
 
+import java.math.BigDecimal;
+
 public record ProductResponse(
 	Long id,
     String name,
-    Double price,
+    BigDecimal price,
     Integer stock
     ) {}
 
