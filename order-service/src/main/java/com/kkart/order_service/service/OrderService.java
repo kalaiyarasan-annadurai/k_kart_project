@@ -73,7 +73,7 @@ public class OrderService {
             OrderItem orderItem =
                     OrderItem.builder()
                             .productId(product.id())
-                            .productName(product.name())
+                            .productName(product.name())  
                             .quantity(itemRequest.quantity())
                             .unitPrice(product.price())
                             .totalPrice(itemTotal)
