@@ -11,13 +11,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/v1/orders")
 @RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<OrderResponse> createOrder(
             @RequestBody CreateOrderRequest request) {
 
@@ -28,4 +28,4 @@ public class OrderController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
-}
+} 

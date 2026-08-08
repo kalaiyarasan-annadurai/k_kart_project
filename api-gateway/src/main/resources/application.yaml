@@ -22,7 +22,7 @@ spring:
         - id: order-service
           uri: lb://ORDER-SERVICE
           predicates:
-            - Path=/api/orders/**
+            - Path=/api/v1/orders/**
 
         - id: cart-service
           uri: lb://CART-SERVICE

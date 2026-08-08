@@ -8,6 +8,6 @@ import com.kkart.order_service.dto.ProductResponse;
 
 @FeignClient(name ="product-service")
 public interface ProductClient {
-	    @GetMapping("/api/products/{id}")
+	    @GetMapping("/api/v1/products/{id}")
 	    ProductResponse getProduct(@PathVariable("id") Long id);
 }
