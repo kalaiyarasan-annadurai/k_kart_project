@@ -14,6 +14,9 @@ import com.kkart.product_service.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
@@ -161,4 +164,21 @@ public class ProductServiceImpl implements ProductService {
                     ex);
         }
     }
-	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ProductResponse> getHomePageProduct() {
+
+	    List<Product> products = productRepository.findAll();
+
+	    if (products.isEmpty()) {
+	        return Collections.emptyList();
+	    }
+
+	    return productMapper.toResponseList(
+	            products.stream()
+//	                    .filter(Product::isActive)
+	                    .toList()
+	    );
+	
+}}

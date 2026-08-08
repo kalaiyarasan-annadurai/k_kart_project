@@ -9,6 +9,8 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
+@CrossOrigin(origins = "http://localhost:5173")
+
 public class ProductController {
 
     private final ProductService productService;
@@ -52,6 +56,15 @@ public class ProductController {
 
         return ResponseEntity.ok(response);
     }
+    @GetMapping("/get-home-page-products")
+    public ResponseEntity<List<ProductResponse>> getHomePageProducts(){
+    	
+    	List<ProductResponse> response = 	productService.getHomePageProduct();
+    	return ResponseEntity.ok(response);
+    	
+    }
+    
+    
     
     @PostMapping("/create-product")
     public ResponseEntity<ProductResponse> createProduct(
