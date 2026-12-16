@@ -50,6 +50,9 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status;
 
+    @Column(name = "shipping_address", length = 1000)
+    private String shippingAddress;
+
     @Column(
         name = "total_amount",
         nullable = false,
@@ -87,6 +90,9 @@ public class Order {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    public String getShippingAddress() { return shippingAddress; }
+    public void setShippingAddress(String shippingAddress) { this.shippingAddress = shippingAddress; }
 
     @PrePersist
     public void prePersist() {

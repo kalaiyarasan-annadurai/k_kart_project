@@ -7,28 +7,53 @@ spring:
 
   cloud:
     gateway:
-      routes:
+      server:
+        webflux:
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - http://localhost:5173
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - Authorization
+                  - Content-Type
+                  - Accept
+                allowCredentials: false
+                maxAge: 3600
+          routes:
 
-        - id: user-service
-          uri: lb://USER-SERVICE
-          predicates:
-            - Path=/api/users/**
+          - id: user-service-v1
+            uri: lb://USER-SERVICE
+            predicates:
+              - Path=/api/v1/auth/**,/api/v1/users/**
 
-        - id: product-service
-          uri: lb://PRODUCT-SERVICE
-          predicates:
-            - Path=/api/v1/products/**
+          - id: user-service-legacy
+            uri: lb://USER-SERVICE
+            predicates:
+              - Path=/api/users/**
 
-        - id: order-service
-          uri: lb://ORDER-SERVICE
-          predicates:
-            - Path=/api/v1/orders/**
+          - id: product-service
+            uri: lb://PRODUCT-SERVICE
+            predicates:
+              - Path=/api/v1/products/**
 
-        - id: cart-service
-          uri: lb://CART-SERVICE
-          predicates:
-            - Path=/api/cart/**
+          - id: order-service
+            uri: lb://ORDER-SERVICE
+            predicates:
+              - Path=/api/v1/orders/**
 
+          - id: cart-service
+            uri: lb://CART-SERVICE
+            predicates:
+              - Path=/api/cart/**
 eureka:
   client:
     service-url:

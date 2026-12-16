@@ -12,5 +12,5 @@ public interface OrderRepository
 
     Optional<Order> findByOrderNumber(String orderNumber);
 
-    List<Order> findByUserId(Long userId);
+    List<Order> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

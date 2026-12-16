@@ -1,12 +1,3 @@
 package com.kkart.product_service.service;
-
-import java.util.List;
-
-import com.kkart.product_service.dto.response.ProductResponse;
-import com.kkart.product_service.request.CreateProductRequest;
-
-public interface ProductService {
-	public ProductResponse getProduct(Long productId);
-	public ProductResponse createProduct(CreateProductRequest request);
-	public List<ProductResponse> getHomePageProduct();
-}
+import com.kkart.product_service.dto.response.ProductResponse; import com.kkart.product_service.enums.ProductCategory; import com.kkart.product_service.request.CreateProductRequest; import java.util.List; import org.springframework.data.domain.Page; import org.springframework.data.domain.Pageable;
+public interface ProductService { ProductResponse getProduct(Long id); ProductResponse createProduct(CreateProductRequest request); ProductResponse updateProduct(Long id,CreateProductRequest request); void deleteProduct(Long id); void reserveStock(java.util.Map<Long,Integer> quantities); Page<ProductResponse> search(String term,ProductCategory category,Pageable pageable); List<ProductResponse> getHomePageProduct(); }

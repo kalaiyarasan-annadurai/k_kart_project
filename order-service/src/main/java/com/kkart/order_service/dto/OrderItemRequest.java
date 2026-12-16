@@ -1,7 +1,3 @@
 package com.kkart.order_service.dto;
-
-public record OrderItemRequest(
-        Long productId,
-        Integer quantity
-) {
-}
+import jakarta.validation.constraints.*;
+public record OrderItemRequest(@NotNull @Positive Long productId,@NotNull @Min(1) Integer quantity) {}

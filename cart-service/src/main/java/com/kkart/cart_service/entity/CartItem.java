@@ -1,0 +1,3 @@
+package com.kkart.cart_service.entity;
+import jakarta.persistence.*;
+@Entity @Table(name="cart_items",uniqueConstraints=@UniqueConstraint(columnNames={"cart_id","product_id"})) public class CartItem { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(name="product_id",nullable=false) private Long productId; @Column(nullable=false) private Integer quantity; @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="cart_id",nullable=false) private Cart cart; public Long getId(){return id;} public Long getProductId(){return productId;} public void setProductId(Long id){productId=id;} public Integer getQuantity(){return quantity;} public void setQuantity(Integer q){quantity=q;} public Cart getCart(){return cart;} public void setCart(Cart c){cart=c;} }

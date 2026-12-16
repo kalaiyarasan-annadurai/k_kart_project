@@ -1,0 +1,3 @@
+package com.kkart.cart_service.entity;
+import jakarta.persistence.*; import java.time.Instant; import java.util.ArrayList; import java.util.List;
+@Entity @Table(name="carts") public class Cart { @Id @Column(length=64) private String id; @Column(nullable=false) private Instant updatedAt; @OneToMany(mappedBy="cart",cascade=CascadeType.ALL,orphanRemoval=true) private List<CartItem> items=new ArrayList<>(); @PrePersist @PreUpdate void touch(){updatedAt=Instant.now();} public String getId(){return id;} public void setId(String id){this.id=id;} public Instant getUpdatedAt(){return updatedAt;} public List<CartItem> getItems(){return items;} public void setItems(List<CartItem> items){this.items=items;} }
