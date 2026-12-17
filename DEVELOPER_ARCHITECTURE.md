@@ -44,7 +44,7 @@ Important entry points:
 | `src/features/**` | Feature pages and UI grouped by products, cart, checkout, account, wishlist, and assistant. |
 | `src/components/navigation/**` | Header, search, location picker, profile, wishlist, and cart navigation UI. |
 
-The routes currently include `/`, `/products`, `/products/:id`, `/wishlist`, `/assistant`, `/cart`, `/checkout`, `/login`, `/register`, `/account`, `/orders`, and `/admin/products`.
+The routes currently include `/`, `/products`, `/products/:id`, `/wishlist`, `/assistant`, `/cart`, `/checkout`, `/login`, `/register`, `/account`, `/orders`, `/admin/products`, and `/admin/orders`.
 
 ### Frontend request and state conventions
 
@@ -66,9 +66,9 @@ Each backend directory is an independent Maven/Spring Boot application with its 
 | --- | ---: | --- | --- |
 | `discovery-server` | 8761 | Eureka registry; services register here. | No business database. |
 | `api-gateway` | 8080 | Browser-facing routing, CORS, request logging, and rate limits. | Routes to services registered with Eureka. |
-| `user-service` | 8081 | Registration/login, profile, delivery addresses, wishlist. | `user_service_db`; issues JWTs. |
-| `product-service` | 8082 | Public catalog search/details and admin catalog CRUD; inventory reservation endpoint. | `product_service_db`. |
-| `order-service` | 8083 | Authenticated order creation and account order history. | `order_service_db`; queries/reserves catalog inventory. |
+| `user-service` | 8081 | Registration/login, profile, delivery addresses, wishlist, in-app notifications. | `user_service_db`; issues JWTs. |
+| `product-service` | 8082 | Public catalog search/details (sort, price, stock filters), product reviews/replies, admin catalog CRUD, and inventory reservation. | `product_service_db`; verifies buyer eligibility via `order-service`. |
+| `order-service` | 8083 | Authenticated order creation, cancellation, admin order status, promo coupons, and order history. | `order_service_db`; queries/reserves/releases catalog inventory. |
 | `cart-service` | 8084 | Cart read/add/update/remove/clear. | `cart_service_db`; reads product data. |
 | `ai-assistant-service` | 8085 | Catalog-grounded shopping chat response. | Calls product service and Gemini; no business DB. |
 
@@ -95,7 +95,7 @@ Add or change a publicly reachable route in `api-gateway/src/main/resources/appl
 1. A listing or home page calls the typed product API in `src/api/axios.ts`.
 2. The browser calls the gateway at `/api/v1/products` or `/api/v1/products/get-home-page-products`.
 3. The gateway routes to product service, which searches the product database and returns product DTOs (paged for search).
-4. The frontend renders product cards/details. Product images are URLs held in catalog records; image hosting is not a separate backend service in this design.
+4. The frontend renders product cards and the product details page (`ProductDetailsPage.tsx` with gallery, highlights/specs, delivery summary, wishlist toggle, and `ProductReviewsSection.tsx` for verified-buyer reviews and signed-in replies). Product images are URLs held in catalog records; image hosting is not a separate backend service in this design.
 
 ### Cart and checkout
 
@@ -103,14 +103,14 @@ Add or change a publicly reachable route in `api-gateway/src/main/resources/appl
 2. Cart service uses the product client to resolve item information and persists the cart in its database.
 3. Checkout requires a signed-in customer in the current UI. It submits the product IDs, quantities, and shipping-address text to `POST /api/v1/orders`.
 4. Order service fetches current catalog data, verifies products and available quantities, asks product service to reserve stock using the internal service key, then stores the order and a snapshot of its items/prices.
-5. The checkout UI removes the ordered products from the cart after order creation succeeds, then navigates to `/orders`.
+5. The checkout UI clears the cart after order creation succeeds, then navigates to `/orders`.
 
 The cart's local browser ID is not currently linked to the customer identity on the server. Also, cart clearing follows successful order creation from the frontend. If checkout consistency or cross-device carts are extended, move cart ownership/checkout coordination into authenticated backend operations and define rollback/idempotency behavior.
 
 ### Identity and access control
 
 1. `POST /api/users/auth/register` or `/api/users/auth/login` is sent through the gateway to user service.
-2. User service hashes passwords with BCrypt and returns a signed JWT with the account identity and role claims.
+2. User service hashes passwords with BCrypt, always assigns `CUSTOMER` on public signup, and returns a signed JWT with the account identity and role claims. Administrator privileges are assigned only through a controlled database migration or operator workflow.
 3. The frontend stores the JWT in `sessionStorage`; Axios sends it on protected calls.
 4. User service protects profile/address/wishlist routes. Product service permits public catalog GETs and restricts product writes to `ADMIN`. Order service requires an authenticated JWT and uses its user ID claim to scope order history.
 5. Product and order services validate signed JWTs using the shared `APP_JWT_SECRET`. Order-to-product stock reservation uses a separate `SERVICE_API_KEY` header.
@@ -131,19 +131,22 @@ Some account actions typed in chat are recognized in the frontend and handled th
 | Current profile | `GET`, `PUT /api/users/me` (also `/api/v1/users/me`) |
 | Addresses | `GET`, `POST /api/v1/users/me/addresses`; `PUT`, `DELETE /api/v1/users/me/addresses/{id}` |
 | Wishlist | `GET`, `POST /api/v1/users/me/wishlist`; `DELETE /api/v1/users/me/wishlist/{productId}` |
-| Product catalog | `GET /api/v1/products?q=&category=&page=&size=`; `GET /api/v1/products/{id}`; home list at `/get-home-page-products` |
+| Notifications | `GET /api/v1/users/me/notifications`; `PATCH .../notifications/{id}/read`; `POST .../notifications/read-all` |
+| Product catalog | `GET /api/v1/products?q=&category=&minPrice=&maxPrice=&inStock=&sort=&direction=&page=&size=`; `GET /api/v1/products/{id}`; home list at `/get-home-page-products` |
+| Product reviews | `GET /api/v1/products/{id}/reviews`; `GET .../reviews/eligibility`; `POST .../reviews` (verified buyers); `POST .../reviews/{reviewId}/replies` (signed-in users); `DELETE` owner/ADMIN; `GET /api/v1/products/reviews/mine` |
 | Admin catalog | `POST`, `PUT /api/v1/products/{id}`, `DELETE /api/v1/products/{id}` (ADMIN) |
 | Cart | `GET /api/cart/{cartId}`; `POST /items`; `PATCH /items/{productId}`; `DELETE /items/{productId}` or cart root |
-| Orders | `POST /api/v1/orders`; `GET /api/v1/orders/mine` |
+| Orders | `POST /api/v1/orders`; `GET /api/v1/orders/mine`; `POST /api/v1/orders/{id}/cancel`; `GET/PATCH /api/v1/orders/admin/**` (ADMIN) |
+| Coupons | `GET /api/v1/orders/coupons/active`; `POST /api/v1/orders/coupons/preview`; `/api/v1/orders/admin/coupons/**` (ADMIN) |
 | Assistant | `POST /api/v1/assistant/chat` with `{ "message": "..." }` |
 
 For exact request/response validation and current implementation, controllers and frontend API types are the source of truth.
 
 ## 6. Gateway controls and operational notes
 
-The gateway logs a request ID, method, sanitized path, route, response status, and duration; it avoids request bodies and authorization headers. It applies in-memory limits to authentication and assistant routes. Since these counters are process-local, they are not shared across gateway replicas. A deployed multi-instance setup would need a shared limiter store and carefully configured trusted-proxy handling. The single-origin CORS allowlist is currently set for `http://localhost:5173`.
+The gateway logs a request ID, method, sanitized path, route, response status, and duration; it avoids request bodies and authorization headers. It applies in-memory limits to authentication and assistant routes. Since these counters are process-local, they are not shared across gateway replicas. A deployed multi-instance setup would need a shared limiter store and carefully configured trusted-proxy handling. The gateway enables `server.forward-headers-strategy: framework`, and `GatewayRequestControls.clientIp()` resolves client IPs using `InetSocketAddress.getHostString()` when `getAddress()` is `null` on forwarded proxy addresses. CORS origins default to `http://localhost:5173` and are overridden via `CORS_ALLOWED_ORIGINS`.
 
-The local configuration uses PostgreSQL service-specific databases and Hibernate `ddl-auto: update` by default. That is a development convenience; use versioned schema migrations and explicit production settings before deployment. Do not use the bundled local credentials, fallback secrets, or bootstrap admin behavior as production security policy.
+The local configuration uses PostgreSQL service-specific databases and Hibernate `ddl-auto: update` by default. That is a development convenience; use versioned schema migrations and explicit production settings before deployment. Do not use the bundled local credentials or fallback secrets as production security policy.
 
 ## 7. How to build and verify changes
 
@@ -168,5 +171,10 @@ Before changing a flow, check the related frontend page and API types, the gatew
 - Cart identity is browser-local today, while orders and wishlist are account-scoped.
 - The order status stored by the current flow starts at `PLACED`; this guide does not imply a carrier integration or live shipment tracking.
 - Assistant language generation is limited to catalog-grounded recommendations. Account workflows are separately implemented as frontend intents calling regular services.
-- User profiles currently expose profile fields, addresses, wishlist, cart summary, and orders. Saved UPI/payment instruments, gift cards, coupons, and notification center are not represented as backend services in the current implementation.
-- The repository contains legacy classes under `product-service/java/...`; Maven's normal source root is `product-service/src/main/java`. Confirm references before deleting or moving those legacy files.
+- User profiles currently expose profile fields, addresses, wishlist, cart summary, orders, active coupons, submitted product reviews, and in-app notifications. Saved UPI/payment instruments and gift cards are not represented as backend services in the current implementation.
+
+## 9. Serverless cloud deployment (Cloud Run + Firebase Hosting + Neon)
+
+- **Backend (Cloud Run):** Services bind `${PORT}`, expose `/actuator/health`, ignore build/git noise via `.gcloudignore`, and disable Eureka (`EUREKA_ENABLED=false`) when `*_SERVICE_URI` (on `api-gateway`) and `*_SERVICE_URL` (for Feign/`RestClient` peer calls) are provided directly. Deployment automation lives in `deploy/cloud-run/deploy.sh` and `deploy/cloud-run/env.cloudrun.example` (documented in `deploy/cloud-run/README.md`).
+- **Frontend (Firebase Hosting):** `k_kart_fe/k-kart-fe/firebase.json` and `.firebaserc` host the Vite production bundle built with `VITE_API_URL` pointing to the deployed Cloud Run `api-gateway` URL and SPA rewrites to `/index.html`.
+- **Database (Neon PostgreSQL):** `neon.ts` and `package.json` link the workspace to Neon with four service databases (`user_service_db`, `product_service_db`, `order_service_db`, `cart_service_db`). Initial catalog data is seeded from `scripts/import-latest-smartphones.sql`; admin accounts are promoted in `user_accounts` (`role = 'ADMIN'`).

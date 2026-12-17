@@ -5,6 +5,8 @@ import com.kkart.user_service.entity.DeliveryAddress;
 import com.kkart.user_service.repository.DeliveryAddressRepository;
 import com.kkart.user_service.service.AccountService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +41,7 @@ public class AccountController {
 	}
 
 	@PutMapping({ "/api/v1/users/me", "/api/users/me" })
-	public AccountResponse updateMe(@AuthenticationPrincipal Jwt jwt, @RequestBody ProfileUpdate body) {
+	public AccountResponse updateMe(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProfileUpdate body) {
 		return accounts.update(jwt.getSubject(), body.fullName(), body.phone());
 	}
 
@@ -122,10 +124,19 @@ public class AccountController {
 		return s == null ? "" : s.trim();
 	}
 
-	public record ProfileUpdate(String fullName, String phone) {
+	public record ProfileUpdate(@NotBlank @Size(max = 100) String fullName, @Size(max = 30) String phone) {
 	}
 
-	public record AddressInput(String label, String recipient, String phone, String line1, String line2, String city,
-			String state, String postalCode, String country, boolean defaultAddress) {
+	public record AddressInput(
+			@NotBlank @Size(max = 30) String label,
+			@NotBlank @Size(max = 100) String recipient,
+			@NotBlank @Size(max = 30) String phone,
+			@NotBlank @Size(max = 180) String line1,
+			@Size(max = 180) String line2,
+			@NotBlank @Size(max = 80) String city,
+			@NotBlank @Size(max = 80) String state,
+			@NotBlank @Size(max = 12) String postalCode,
+			@NotBlank @Size(max = 60) String country,
+			boolean defaultAddress) {
 	}
 }

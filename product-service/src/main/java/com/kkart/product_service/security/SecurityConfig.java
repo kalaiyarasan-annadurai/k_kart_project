@@ -18,7 +18,10 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/products/internal/reservations").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/products/internal/reservations", "/api/v1/products/internal/reservations/release").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/products/reviews/mine", "/api/v1/products/*/reviews/eligibility").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/products/*/reviews", "/api/v1/products/*/reviews/*/replies").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/products/*/reviews/*", "/api/v1/products/*/reviews/*/replies/*").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/products/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/products/**").hasRole("ADMIN")

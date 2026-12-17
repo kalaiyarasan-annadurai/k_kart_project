@@ -16,6 +16,12 @@ class ProductServiceApplicationTests {
 
 	@Test void contextLoads() {}
 
-	@Test void protectedRouteRejectsAnonymousRequest() throws Exception { mvc.perform(post("/api/v1/products")).andExpect(status().isUnauthorized()); }
+	@Test void protectedRouteRejectsAnonymousRequest() throws Exception {
+		mvc.perform(post("/api/v1/products")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/v1/products/reviews/mine")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/v1/products/1/reviews/eligibility")).andExpect(status().isUnauthorized());
+		mvc.perform(post("/api/v1/products/1/reviews")).andExpect(status().isUnauthorized());
+		mvc.perform(post("/api/v1/products/1/reviews/1/replies")).andExpect(status().isUnauthorized());
+	}
 
 }

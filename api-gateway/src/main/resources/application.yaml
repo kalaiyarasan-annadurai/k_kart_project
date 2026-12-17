@@ -1,5 +1,6 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
 
 spring:
   application:
@@ -13,8 +14,7 @@ spring:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
               '[/**]':
-                allowedOrigins:
-                  - http://localhost:5173
+                allowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
                 allowedMethods:
                   - GET
                   - POST
@@ -31,38 +31,46 @@ spring:
           routes:
 
           - id: user-service-v1
-            uri: lb://USER-SERVICE
+            uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
             predicates:
               - Path=/api/v1/auth/**,/api/v1/users/**
 
           - id: user-service-legacy
-            uri: lb://USER-SERVICE
+            uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
             predicates:
               - Path=/api/users/**
 
           - id: product-service
-            uri: lb://PRODUCT-SERVICE
+            uri: ${PRODUCT_SERVICE_URI:lb://PRODUCT-SERVICE}
             predicates:
               - Path=/api/v1/products/**
 
           - id: order-service
-            uri: lb://ORDER-SERVICE
+            uri: ${ORDER_SERVICE_URI:lb://ORDER-SERVICE}
             predicates:
               - Path=/api/v1/orders/**
 
           - id: ai-assistant-service
-            uri: lb://AI-ASSISTANT-SERVICE
+            uri: ${AI_ASSISTANT_SERVICE_URI:lb://AI-ASSISTANT-SERVICE}
             predicates:
               - Path=/api/v1/assistant/**
 
           - id: cart-service
-            uri: lb://CART-SERVICE
+            uri: ${CART_SERVICE_URI:lb://CART-SERVICE}
             predicates:
               - Path=/api/cart/**
+
 eureka:
   client:
+    enabled: ${EUREKA_ENABLED:true}
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 
   instance:
     prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

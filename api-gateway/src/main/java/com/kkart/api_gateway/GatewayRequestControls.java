@@ -35,7 +35,7 @@ public class GatewayRequestControls implements GlobalFilter, Ordered {
         Route matchedRoute = exchange.getAttribute(org.springframework.cloud.gateway.support.ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
         String route = matchedRoute == null ? "unmatched" : matchedRoute.getId();
         long started = System.nanoTime();
-        if (!allow(request.getRemoteAddress() == null ? "unknown" : request.getRemoteAddress().getAddress().getHostAddress(), path)) {
+        if (!allow(clientIp(request), path)) {
             exchange.getResponse().setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
             log.info("request_id={} method={} path={} route={} status=429 duration_ms=0", id, request.getMethod(), path, route);
             return exchange.getResponse().setComplete();
@@ -46,11 +46,21 @@ public class GatewayRequestControls implements GlobalFilter, Ordered {
         });
     }
 
+    static String clientIp(org.springframework.http.server.reactive.ServerHttpRequest request) {
+        var remote = request.getRemoteAddress();
+        if (remote == null) return "unknown";
+        if (remote.getAddress() != null) return remote.getAddress().getHostAddress();
+        String host = remote.getHostString();
+        return host == null || host.isBlank() ? "unknown" : host;
+    }
+
     boolean allow(String ip, String path) {
-        int limit = path.matches("/api/v1/auth/(login|register)") ? 5 : path.startsWith("/api/v1/assistant/") ? 10 : Integer.MAX_VALUE;
+        boolean isAuth = path.matches("/api/(?:v1|users)/auth/(login|register)");
+        int limit = isAuth ? 5 : path.startsWith("/api/v1/assistant/") ? 10 : Integer.MAX_VALUE;
         if (limit == Integer.MAX_VALUE) return true;
         long minute = System.currentTimeMillis() / 60_000;
-        String key = ip + ':' + path.substring(0, path.lastIndexOf('/') + 1);
+        String bucketScope = isAuth ? "/api/auth/" : path.substring(0, path.lastIndexOf('/') + 1);
+        String key = ip + ':' + bucketScope;
         if (buckets.size() >= MAX_BUCKETS && !buckets.containsKey(key)) {
             buckets.entrySet().removeIf(entry -> entry.getValue().minute < minute);
             if (buckets.size() >= MAX_BUCKETS) return false;

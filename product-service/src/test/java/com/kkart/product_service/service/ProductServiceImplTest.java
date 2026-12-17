@@ -13,6 +13,7 @@ import com.kkart.product_service.enums.ProductCategory;
 import com.kkart.product_service.exception.ProductAlreadyExistsException;
 import com.kkart.product_service.mapper.ProductMapper;
 import com.kkart.product_service.repository.ProductRepository;
+import com.kkart.product_service.repository.ProductReviewRepository;
 import com.kkart.product_service.request.CreateProductRequest;
 import com.kkart.product_service.service.impl.ProductServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ProductServiceImplTest {
     @Mock ProductRepository repository;
     @Mock ProductMapper mapper;
+    @Mock ProductReviewRepository reviewRepository;
     @InjectMocks ProductServiceImpl service;
 
     @Test void createTrimsFieldsAndPersistsProduct() {
@@ -52,5 +54,39 @@ class ProductServiceImplTest {
     @Test void stockReservationRejectsUnavailableInventory() {
         when(repository.reserveStock(9L, 2)).thenReturn(0);
         assertThrows(IllegalArgumentException.class, () -> service.reserveStock(Map.of(9L, 2)));
+    }
+
+    @Test void reserveAndReleaseStockProcessProductIdsInSortedOrder() {
+        when(repository.reserveStock(2L, 1)).thenReturn(1);
+        when(repository.reserveStock(5L, 3)).thenReturn(1);
+        when(repository.releaseStock(2L, 1)).thenReturn(1);
+        when(repository.releaseStock(5L, 3)).thenReturn(1);
+
+        var quantities = new java.util.LinkedHashMap<Long, Integer>();
+        quantities.put(5L, 3);
+        quantities.put(2L, 1);
+
+        service.reserveStock(quantities);
+        service.releaseStock(quantities);
+
+        var inOrder = inOrder(repository);
+        inOrder.verify(repository).reserveStock(2L, 1);
+        inOrder.verify(repository).reserveStock(5L, 3);
+        inOrder.verify(repository).releaseStock(2L, 1);
+        inOrder.verify(repository).releaseStock(5L, 3);
+    }
+
+    @Test void searchRejectsInvalidPriceRangeAndForwardsValidFilters() {
+        assertThrows(IllegalArgumentException.class, () -> service.search(
+                "phone", ProductCategory.MOBILE, new BigDecimal("500"), new BigDecimal("100"), false,
+                org.springframework.data.domain.PageRequest.of(0, 12)));
+        verify(repository, never()).searchActive(any(), any(), any(), any(), anyBoolean(), any());
+
+        var page = new org.springframework.data.domain.PageImpl<Product>(java.util.List.of());
+        var pageable = org.springframework.data.domain.PageRequest.of(0, 12);
+        when(repository.searchActive("phone", ProductCategory.MOBILE, new BigDecimal("100"), new BigDecimal("500"), true, pageable))
+                .thenReturn(page);
+        service.search("phone", ProductCategory.MOBILE, new BigDecimal("100"), new BigDecimal("500"), true, pageable);
+        verify(repository).searchActive("phone", ProductCategory.MOBILE, new BigDecimal("100"), new BigDecimal("500"), true, pageable);
     }
 }

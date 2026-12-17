@@ -16,6 +16,9 @@ class OrderServiceApplicationTests {
 
 	@Test void contextLoads() {}
 
-	@Test void protectedRouteRejectsAnonymousRequest() throws Exception { mvc.perform(get("/api/v1/orders/mine")).andExpect(status().isUnauthorized()); }
+	@Test void protectedRouteRejectsAnonymousRequest() throws Exception {
+		mvc.perform(get("/api/v1/orders/mine")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/v1/orders/admin")).andExpect(status().isUnauthorized());
+	}
 
 }

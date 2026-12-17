@@ -14,7 +14,10 @@ public class SecurityConfig {
 		return http.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(
-						auth -> auth.requestMatchers("/actuator/health").permitAll().anyRequest().authenticated())
+						auth -> auth.requestMatchers("/actuator/health", "/api/v1/orders/internal/purchases/check")
+								.permitAll()
+								.requestMatchers("/api/v1/orders/admin/**").hasRole("ADMIN")
+								.anyRequest().authenticated())
 				.oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter))).build();
 	}
 }

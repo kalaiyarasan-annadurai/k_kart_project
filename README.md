@@ -15,6 +15,15 @@ The AI service listens on port `8085`. Set `GEMINI_API_KEY` only in its backend 
 
 The gateway is at `8080`; it logs request ID, method, sanitized path, route, status, and duration. It does not log query strings, request bodies, or auth headers. It limits login/register to 5 requests per minute per client IP and assistant chat to 10 per minute. These counters are in memory and apply per gateway process, so a multi-instance deployment needs a shared store such as Redis and a trusted-proxy IP policy.
 
-## Service order
+## Service order (local Eureka mode)
 
 Start PostgreSQL and Eureka (`8761`), then user (`8081`), product (`8082`), order (`8083`), cart (`8084`), AI assistant (`8085`), and gateway (`8080`). Frontend requests use the gateway. The assistant route is `/api/v1/assistant/chat`.
+
+## Serverless / Cloud Run mode
+
+To run without Eureka (such as on Google Cloud Run with Neon PostgreSQL, see `../deploy/cloud-run/README.md`), set:
+- `EUREKA_ENABLED=false` on each service and `PORT` (Cloud Run injects `PORT`)
+- Direct service URLs: `USER_SERVICE_URL`, `PRODUCT_SERVICE_URL`, `ORDER_SERVICE_URL` on services that call peers, plus `USER_SERVICE_URI`, `PRODUCT_SERVICE_URI`, `ORDER_SERVICE_URI`, `CART_SERVICE_URI`, `AI_ASSISTANT_SERVICE_URI` on `api-gateway`
+- `CORS_ALLOWED_ORIGINS` on `api-gateway` (supports comma-separated origins)
+
+`api-gateway` uses `server.forward-headers-strategy: framework` and `GatewayRequestControls.clientIp()` (falling back to `getHostString()` for unresolved `InetSocketAddress` objects created from `X-Forwarded-For` headers). Each service exposes `/actuator/health` for readiness checks.

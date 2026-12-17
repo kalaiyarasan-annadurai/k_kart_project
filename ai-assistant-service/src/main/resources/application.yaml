@@ -1,5 +1,5 @@
 server:
-  port: 8085
+  port: ${PORT:8085}
 spring:
   application:
     name: ai-assistant-service
@@ -10,6 +10,7 @@ app:
   product-service-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
 eureka:
   client:
+    enabled: ${EUREKA_ENABLED:true}
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 management:

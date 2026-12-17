@@ -43,6 +43,15 @@ public class Order {
 	@Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
 	private BigDecimal totalAmount;
 
+	@Column(name = "subtotal_amount", precision = 12, scale = 2)
+	private BigDecimal subtotalAmount;
+
+	@Column(name = "discount_amount", precision = 12, scale = 2)
+	private BigDecimal discountAmount;
+
+	@Column(name = "coupon_code", length = 40)
+	private String couponCode;
+
 	@Column(name = "total_items", nullable = false)
 	private Integer totalItems;
 

@@ -16,6 +16,9 @@ class UserServiceApplicationTests {
 
 	@Test void contextLoads() {}
 
-	@Test void protectedRouteRejectsAnonymousRequest() throws Exception { mvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized()); }
+	@Test void protectedRouteRejectsAnonymousRequest() throws Exception {
+		mvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/v1/users/me/notifications")).andExpect(status().isUnauthorized());
+	}
 
 }
