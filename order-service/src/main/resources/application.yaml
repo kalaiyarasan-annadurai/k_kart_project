@@ -1,6 +1,11 @@
 server:
   port: 8083
 
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:}
+  service-api-key: ${SERVICE_API_KEY:}
+
 spring:
   application:
     name: order-service

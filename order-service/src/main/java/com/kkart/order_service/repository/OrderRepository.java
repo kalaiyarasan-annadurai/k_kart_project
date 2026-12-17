@@ -7,10 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.kkart.order_service.entity.Order;
 
-public interface OrderRepository
-        extends JpaRepository<Order, Long> {
+public interface OrderRepository extends JpaRepository<Order, Long> {
 
-    Optional<Order> findByOrderNumber(String orderNumber);
+	Optional<Order> findByOrderNumber(String orderNumber);
 
-    List<Order> findByUserIdOrderByCreatedAtDesc(Long userId);
+	List<Order> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

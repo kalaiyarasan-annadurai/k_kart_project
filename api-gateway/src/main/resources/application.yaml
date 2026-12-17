@@ -50,6 +50,11 @@ spring:
             predicates:
               - Path=/api/v1/orders/**
 
+          - id: ai-assistant-service
+            uri: lb://AI-ASSISTANT-SERVICE
+            predicates:
+              - Path=/api/v1/assistant/**
+
           - id: cart-service
             uri: lb://CART-SERVICE
             predicates:

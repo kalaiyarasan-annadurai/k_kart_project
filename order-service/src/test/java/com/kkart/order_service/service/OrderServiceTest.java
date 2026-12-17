@@ -18,7 +18,6 @@ import com.kkart.order_service.repository.OrderRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -26,7 +25,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class OrderServiceTest {
     @Mock OrderRepository orders;
     @Mock ProductClient products;
-    @InjectMocks OrderService service;
+    OrderService service;
+
+    @org.junit.jupiter.api.BeforeEach void setUp() { service = new OrderService(orders, products, "test-service-api-key-secret-value-32-plus"); }
 
     @Test void createOrderReservesStockAndCalculatesTotals() {
         when(products.getProduct(12L)).thenReturn(new ProductResponse(12L, "Headphones", new BigDecimal("25.00"), 5, true));

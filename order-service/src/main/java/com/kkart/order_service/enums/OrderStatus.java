@@ -2,16 +2,16 @@ package com.kkart.order_service.enums;
 
 public enum OrderStatus {
 
-    CREATED,
+	CREATED,
 
-    PLACED,
+	PLACED,
 
-    CONFIRMED,
+	CONFIRMED,
 
-    SHIPPED,
+	SHIPPED,
 
-    DELIVERED,
+	DELIVERED,
 
-    CANCELLED
+	CANCELLED
 
 }

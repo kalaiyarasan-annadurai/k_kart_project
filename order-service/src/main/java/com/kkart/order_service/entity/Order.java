@@ -11,13 +11,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(
-    name = "orders",
-    indexes = {
-        @Index(name = "idx_order_user", columnList = "user_id"),
-        @Index(name = "idx_order_number", columnList = "order_number")
-    }
-)
+@Table(name = "orders", indexes = { @Index(name = "idx_order_user", columnList = "user_id"),
+		@Index(name = "idx_order_number", columnList = "order_number") })
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,83 +20,61 @@ import lombok.*;
 @Builder
 public class Order {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    
-    @Version
-    private Long version;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(
-        name = "order_number",
-        nullable = false,
-        unique = true,
-        length = 50
-    )
-    private String orderNumber;
+	@Version
+	private Long version;
 
-    @Column(
-        name = "user_id",
-        nullable = false
-    )
-    private Long userId;
+	@Column(name = "order_number", nullable = false, unique = true, length = 50)
+	private String orderNumber;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private OrderStatus status;
+	@Column(name = "user_id", nullable = false)
+	private Long userId;
 
-    @Column(name = "shipping_address", length = 1000)
-    private String shippingAddress;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private OrderStatus status;
 
-    @Column(
-        name = "total_amount",
-        nullable = false,
-        precision = 12,
-        scale = 2
-    )
-    private BigDecimal totalAmount;
+	@Column(name = "shipping_address", length = 1000)
+	private String shippingAddress;
 
-    @Column(
-        name = "total_items",
-        nullable = false
-    )
-    private Integer totalItems;
+	@Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
+	private BigDecimal totalAmount;
 
-    @Column(
-        nullable = false,
-        length = 10
-    )
-    private String currency;
+	@Column(name = "total_items", nullable = false)
+	private Integer totalItems;
 
-    @Builder.Default
-    @OneToMany(
-        mappedBy = "order",
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
-    )
-    private List<OrderItem> items = new ArrayList<>();
+	@Column(nullable = false, length = 10)
+	private String currency;
 
-    @Column(
-        name = "created_at",
-        nullable = false,
-        updatable = false
-    )
-    private LocalDateTime createdAt;
+	@Builder.Default
+	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<OrderItem> items = new ArrayList<>();
 
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private LocalDateTime createdAt;
 
-    public String getShippingAddress() { return shippingAddress; }
-    public void setShippingAddress(String shippingAddress) { this.shippingAddress = shippingAddress; }
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
 
-    @PrePersist
-    public void prePersist() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-    }
+	public String getShippingAddress() {
+		return shippingAddress;
+	}
 
-    @PreUpdate
-    public void preUpdate() {
-        this.updatedAt = LocalDateTime.now();
-    }
+	public void setShippingAddress(String shippingAddress) {
+		this.shippingAddress = shippingAddress;
+	}
+
+	@PrePersist
+	public void prePersist() {
+		this.createdAt = LocalDateTime.now();
+		this.updatedAt = LocalDateTime.now();
+	}
+
+	@PreUpdate
+	public void preUpdate() {
+		this.updatedAt = LocalDateTime.now();
+	}
 }

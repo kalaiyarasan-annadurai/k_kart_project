@@ -1,3 +1,41 @@
 package com.kkart.order_service.controller;
-import com.kkart.order_service.dto.*;import com.kkart.order_service.security.JwtTokens;import com.kkart.order_service.service.OrderService;import jakarta.servlet.http.HttpServletRequest;import jakarta.validation.Valid;import java.util.*;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import org.springframework.web.server.ResponseStatusException;
-@RestController @RequestMapping("/api/v1/orders") public class OrderController {private final OrderService service;public OrderController(OrderService s){service=s;}@PostMapping public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest r,HttpServletRequest req){return ResponseEntity.status(HttpStatus.CREATED).body(service.createOrder(userId(req),r));}@GetMapping("/mine") public List<OrderResponse> mine(HttpServletRequest req){return service.mine(userId(req));}private Long userId(HttpServletRequest r){String h=r.getHeader("Authorization");Map<String,Object> c=JwtTokens.verify(h!=null&&h.startsWith("Bearer ")?h.substring(7):"");if(c==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Sign in required");Object id=c.get("uid");if(!(id instanceof Number))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid account token");return ((Number)id).longValue();}}
+
+import com.kkart.order_service.dto.CreateOrderRequest;
+import com.kkart.order_service.dto.OrderResponse;
+import com.kkart.order_service.service.OrderService;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/orders")
+public class OrderController {
+	private final OrderService service;
+
+	public OrderController(OrderService service) {
+		this.service = service;
+	}
+
+	@PostMapping
+	public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request,
+			@AuthenticationPrincipal Jwt jwt) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(service.createOrder(userId(jwt), request));
+	}
+
+	@GetMapping("/mine")
+	public List<OrderResponse> mine(@AuthenticationPrincipal Jwt jwt) {
+		return service.mine(userId(jwt));
+	}
+
+	private Long userId(Jwt jwt) {
+		Object id = jwt.getClaim("uid");
+		if (!(id instanceof Number number))
+			throw new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED,
+					"Invalid account token");
+		return number.longValue();
+	}
+}

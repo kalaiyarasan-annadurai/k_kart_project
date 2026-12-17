@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WishlistItemRepository extends JpaRepository<WishlistItem, Long> {
-    List<WishlistItem> findAllByUserIdOrderByCreatedAtDesc(Long userId);
-    Optional<WishlistItem> findByUserIdAndProductId(Long userId, Long productId);
+	List<WishlistItem> findAllByUserIdOrderByCreatedAtDesc(Long userId);
+
+	Optional<WishlistItem> findByUserIdAndProductId(Long userId, Long productId);
 }
