@@ -17,8 +17,13 @@ public class SecurityConfig {
 		return http.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/health", "/actuator/health", "/api/v1/auth/register", "/api/v1/auth/login",
+						.requestMatchers("/health", "/actuator/health",
+								"/api/v1/auth/register", "/api/v1/auth/login",
+								"/api/v1/auth/otp/request", "/api/v1/auth/otp/verify",
+								"/api/v1/auth/register/otp/request", "/api/v1/auth/register/otp/verify",
 								"/api/users/auth/register", "/api/users/auth/login",
+								"/api/users/auth/otp/request", "/api/users/auth/otp/verify",
+								"/api/users/auth/register/otp/request", "/api/users/auth/register/otp/verify",
 								"/api/v1/users/internal/notifications")
 						.permitAll().anyRequest().authenticated())
 				.oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter))).build();

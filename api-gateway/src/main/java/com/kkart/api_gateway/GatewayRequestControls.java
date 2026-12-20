@@ -56,10 +56,21 @@ public class GatewayRequestControls implements GlobalFilter, Ordered {
 
     boolean allow(String ip, String path) {
         boolean isAuth = path.matches("/api/(?:v1|users)/auth/(login|register)");
-        int limit = isAuth ? 5 : path.startsWith("/api/v1/assistant/") ? 10 : Integer.MAX_VALUE;
+        boolean isOtpRequest = path.matches("/api/(?:v1|users)/auth/(?:register/)?otp/request");
+        boolean isOtpVerify = path.matches("/api/(?:v1|users)/auth/(?:register/)?otp/verify");
+        boolean isPhoneOtpRequest = path.equals("/api/v1/users/me/phone/otp/request");
+        boolean isPhoneOtpVerify = path.equals("/api/v1/users/me/phone/otp/verify");
+        int limit = (isAuth || isOtpRequest || isPhoneOtpRequest) ? 5
+                : (isOtpVerify || isPhoneOtpVerify || path.startsWith("/api/v1/assistant/")) ? 10
+                : Integer.MAX_VALUE;
         if (limit == Integer.MAX_VALUE) return true;
         long minute = System.currentTimeMillis() / 60_000;
-        String bucketScope = isAuth ? "/api/auth/" : path.substring(0, path.lastIndexOf('/') + 1);
+        String bucketScope = isAuth ? "/api/auth/"
+                : isOtpRequest ? "/api/auth/otp/request"
+                : isOtpVerify ? "/api/auth/otp/verify"
+                : isPhoneOtpRequest ? "/api/me/phone/otp/request"
+                : isPhoneOtpVerify ? "/api/me/phone/otp/verify"
+                : path.substring(0, path.lastIndexOf('/') + 1);
         String key = ip + ':' + bucketScope;
         if (buckets.size() >= MAX_BUCKETS && !buckets.containsKey(key)) {
             buckets.entrySet().removeIf(entry -> entry.getValue().minute < minute);

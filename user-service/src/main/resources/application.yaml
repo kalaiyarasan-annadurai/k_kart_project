@@ -5,6 +5,16 @@ app:
   jwt:
     secret: ${APP_JWT_SECRET:}
   service-api-key: ${SERVICE_API_KEY:}
+  phone:
+    default-country-code: ${DEFAULT_COUNTRY_CODE:+91}
+  otp:
+    pepper: ${OTP_HASH_PEPPER:}
+    ttl-seconds: ${OTP_TTL_SECONDS:300}
+    resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:60}
+    max-per-hour: ${OTP_MAX_PER_HOUR:5}
+    max-attempts: ${OTP_MAX_ATTEMPTS:5}
+  whatsapp:
+    provider: ${WHATSAPP_PROVIDER:log}
 
 spring:
   application:

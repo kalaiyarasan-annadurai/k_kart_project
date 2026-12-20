@@ -9,13 +9,15 @@ public class UserAccount {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	@Column(nullable = false, length = 320)
+	@Column(length = 320)
 	private String email;
 	@Column(nullable = false, length = 100)
 	private String fullName;
 	@Column(length = 30)
 	private String phone;
-	@Column(nullable = false, length = 100)
+	@Column(name = "phone_verified", nullable = false)
+	private boolean phoneVerified = false;
+	@Column(length = 100)
 	private String passwordHash;
 	@Column(nullable = false, length = 20)
 	private String role;
@@ -53,6 +55,14 @@ public class UserAccount {
 
 	public void setPhone(String v) {
 		phone = v;
+	}
+
+	public boolean isPhoneVerified() {
+		return phoneVerified;
+	}
+
+	public void setPhoneVerified(boolean v) {
+		phoneVerified = v;
 	}
 
 	public String getPasswordHash() {

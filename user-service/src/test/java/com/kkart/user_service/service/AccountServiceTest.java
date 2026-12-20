@@ -64,4 +64,52 @@ class AccountServiceTest {
         when(passwords.matches("wrong-password", "stored-hash")).thenReturn(false);
         assertThrows(IllegalArgumentException.class, () -> service.login(new LoginRequest("shopper@example.com", "wrong-password")));
     }
+
+    @Test void loginAcceptsVerifiedPhoneNumberWithCorrectPassword() {
+        UserAccount account = new UserAccount();
+        ReflectionTestUtils.setField(account, "id", 15L);
+        account.setEmail("phoneuser@example.com");
+        account.setFullName("Phone User");
+        account.setPhone("+919876543210");
+        account.setPhoneVerified(true);
+        account.setPasswordHash("stored-hash");
+        account.setRole("CUSTOMER");
+        when(users.findByPhoneAndPhoneVerifiedTrue("+919876543210")).thenReturn(Optional.of(account));
+        when(passwords.matches("secure-password", "stored-hash")).thenReturn(true);
+        when(jwtEncoder.encode(any(JwtEncoderParameters.class))).thenReturn(
+                Jwt.withTokenValue("phone-token").header("alg", "HS256").subject("phoneuser@example.com")
+                        .claim("uid", 15L).claim("roles", List.of("CUSTOMER"))
+                        .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(3600)).build());
+
+        var response = service.login(new LoginRequest("98765 43210", null, "secure-password"));
+        assertEquals("phone-token", response.token());
+        assertTrue(response.user().phoneVerified());
+    }
+
+    @Test void loginRejectsUnverifiedPhoneOrPasswordlessAccount() {
+        when(users.findByPhoneAndPhoneVerifiedTrue("+919876543210")).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.login(new LoginRequest("9876543210", null, "secure-password")));
+
+        UserAccount otpOnly = new UserAccount();
+        otpOnly.setPhone("+919876543210");
+        otpOnly.setPhoneVerified(true);
+        otpOnly.setPasswordHash(null);
+        when(users.findByPhoneAndPhoneVerifiedTrue("+919876543210")).thenReturn(Optional.of(otpOnly));
+        assertThrows(IllegalArgumentException.class, () -> service.login(new LoginRequest("+919876543210", null, "secure-password")));
+    }
+
+    @Test void updatingPhoneResetsPhoneVerificationFlag() {
+        UserAccount account = new UserAccount();
+        ReflectionTestUtils.setField(account, "id", 20L);
+        account.setEmail("u@example.com");
+        account.setFullName("User");
+        account.setPhone("+919876543210");
+        account.setPhoneVerified(true);
+        account.setRole("CUSTOMER");
+        when(users.findById(20L)).thenReturn(Optional.of(account));
+
+        var updated = service.updateById(20L, "User", "9988776655");
+        assertEquals("+919988776655", updated.phone());
+        assertFalse(updated.phoneVerified());
+    }
 }

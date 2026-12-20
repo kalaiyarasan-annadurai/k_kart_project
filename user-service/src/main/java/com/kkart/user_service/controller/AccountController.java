@@ -37,12 +37,12 @@ public class AccountController {
 
 	@GetMapping({ "/api/v1/users/me", "/api/users/me" })
 	public AccountResponse me(@AuthenticationPrincipal Jwt jwt) {
-		return accounts.byEmail(jwt.getSubject());
+		return accounts.byId(userId(jwt));
 	}
 
 	@PutMapping({ "/api/v1/users/me", "/api/users/me" })
 	public AccountResponse updateMe(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProfileUpdate body) {
-		return accounts.update(jwt.getSubject(), body.fullName(), body.phone());
+		return accounts.updateById(userId(jwt), body.fullName(), body.phone());
 	}
 
 	@GetMapping("/api/v1/users/me/addresses")
